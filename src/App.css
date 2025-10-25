@@ -1,0 +1,48 @@
+.app-shell {
+  background: linear-gradient(180deg, #f5f7fb 0%, #eef2f9 100%);
+}
+
+.hero {
+  background: radial-gradient(circle at top right, rgba(13, 110, 253, 0.08), transparent),
+    #ffffff;
+}
+
+.hero-highlight-card {
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.hero-highlight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(29, 78, 216, 0.08);
+}
+
+.car-card-image {
+  min-height: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.booking-requests-list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.profile-tabs .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-tabs .nav-link.active {
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    text-align: center;
+  }
+
+  .hero .btn {
+    width: 100%;
+  }
+}

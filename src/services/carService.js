@@ -1,0 +1,73 @@
+import {
+  addDoc,
+  collection,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { db } from '../firebase/firebase.js';
+
+const carsCollection = collection(db, 'cars');
+
+export function subscribeToCars(callback, { ownerId } = {}) {
+  const carsQuery = ownerId
+    ? query(
+        carsCollection,
+        where('ownerId', '==', ownerId),
+        orderBy('createdAt', 'desc'),
+      )
+    : query(carsCollection, orderBy('createdAt', 'desc'));
+
+  return onSnapshot(
+    carsQuery,
+    (snapshot) => {
+      const cars = snapshot.docs.map((docSnapshot) => ({
+        id: docSnapshot.id,
+        ...docSnapshot.data(),
+      }));
+      callback(cars);
+    },
+    (error) => {
+      console.error('Failed to subscribe to cars:', error);
+      callback([]);
+    },
+  );
+}
+
+export async function createCar({
+  ownerId,
+  ownerName,
+  ownerEmail,
+  title,
+  description,
+  location,
+  pricePerDay,
+  imageUrl,
+  features = [],
+}) {
+  return addDoc(carsCollection, {
+    ownerId,
+    ownerName,
+    ownerEmail,
+    title,
+    description,
+    location,
+    pricePerDay,
+    imageUrl,
+    features,
+    status: 'available',
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function updateCar(carId, updates) {
+  const carRef = doc(carsCollection, carId);
+  await updateDoc(carRef, {
+    ...updates,
+    updatedAt: serverTimestamp(),
+  });
+}
