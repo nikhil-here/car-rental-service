@@ -22,7 +22,8 @@ const defaultFormState = {
   additionalInfo: '',
 };
 
-export default function CarFormModal({ show, onHide, onSave, isSaving }) {
+export default function CarFormModal({ show, onHide, onSave, isSaving, car = null }) {
+  const isEditing = Boolean(car);
   const [form, setForm] = useState(defaultFormState);
   const [models, setModels] = useState([]);
   const [isOther, setIsOther] = useState(false);
@@ -35,8 +36,25 @@ export default function CarFormModal({ show, onHide, onSave, isSaving }) {
       setModels([]);
       setIsOther(false);
       setSelectedCarInfo(null);
+      return;
     }
-  }, [show]);
+    if (car) {
+      setIsOther(true);
+      setForm({
+        make: '',
+        model: '',
+        year: currentYear.toString(),
+        title: car.title || '',
+        description: car.description || '',
+        location: car.location || '',
+        pricePerDay: car.pricePerDay?.toString() || '',
+        images: [],
+        userImages: car.images?.length ? car.images : car.imageUrl ? [car.imageUrl] : [],
+        features: (car.features || []).join(', '),
+        additionalInfo: car.additionalInfo || '',
+      });
+    }
+  }, [show, car]);
 
   const handleMakeChange = useCallback((e) => {
     const make = e.target.value;
@@ -130,7 +148,7 @@ export default function CarFormModal({ show, onHide, onSave, isSaving }) {
     <Modal show={show} onHide={onHide} centered size="lg">
       <Form onSubmit={handleSubmit}>
         <Modal.Header closeButton>
-          <Modal.Title>Add a New Car</Modal.Title>
+          <Modal.Title>{isEditing ? 'Edit Car Listing' : 'Add a New Car'}</Modal.Title>
         </Modal.Header>
         <Modal.Body className="d-flex flex-column gap-3">
 
@@ -366,7 +384,7 @@ export default function CarFormModal({ show, onHide, onSave, isSaving }) {
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={isSaving}>
-            {isSaving ? 'Saving...' : 'Save Listing'}
+            {isSaving ? 'Saving...' : isEditing ? 'Update Listing' : 'Save Listing'}
           </Button>
         </Modal.Footer>
       </Form>

@@ -173,6 +173,49 @@
   font-weight: 600;
 }
 
+/* Profile stat cards */
+.stat-card {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Profile request / booking rows */
+.booking-row,
+.request-row,
+.listing-row {
+  transition: background-color 150ms ease;
+}
+
+.booking-row:hover,
+.request-row:hover,
+.listing-row:hover {
+  background-color: #f8f9fa;
+}
+
+/* Listing thumbnail */
+.listing-thumb {
+  height: 70px;
+  object-fit: cover;
+}
+
 /* Responsive */
 @media (max-width: 767px) {
   .filter-sidebar {

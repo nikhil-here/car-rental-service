@@ -23,6 +23,10 @@ export async function createBooking({
   startDate,
   endDate,
   message,
+  paymentId = null,
+  paymentStatus = 'unpaid',
+  amountPaid = 0,
+  paymentMethod = null,
 }) {
   return addDoc(bookingsCollection, {
     carId,
@@ -34,6 +38,10 @@ export async function createBooking({
     startDate,
     endDate,
     message,
+    paymentId,
+    paymentStatus,
+    amountPaid,
+    paymentMethod,
     status: 'pending',
     createdAt: serverTimestamp(),
   });
@@ -43,6 +51,22 @@ export function subscribeToUserBookings(userId, callback) {
   const bookingsQuery = query(
     bookingsCollection,
     where('renterId', '==', userId),
+    orderBy('createdAt', 'desc'),
+  );
+
+  return onSnapshot(bookingsQuery, (snapshot) => {
+    const bookings = snapshot.docs.map((docSnapshot) => ({
+      id: docSnapshot.id,
+      ...docSnapshot.data(),
+    }));
+    callback(bookings);
+  });
+}
+
+export function subscribeToOwnerBookings(ownerId, callback) {
+  const bookingsQuery = query(
+    bookingsCollection,
+    where('ownerId', '==', ownerId),
     orderBy('createdAt', 'desc'),
   );
 
