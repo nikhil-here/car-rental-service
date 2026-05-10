@@ -5,6 +5,7 @@ import AppFooter from './components/AppFooter.jsx';
 import LoadingScreen from './components/LoadingScreen.jsx';
 import NavigationBar from './components/NavigationBar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import CarDetailsPage from './pages/CarDetailsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import TermsPage from './pages/TermsPage.jsx';
@@ -19,6 +20,7 @@ function App() {
           <Container className="pb-5">
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/car/:carId" element={<CarDetailsPage />} />
               <Route
                 path="/profile"
                 element={

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Badge, Button, Col, Form, InputGroup, Row, Stack } from 'react-bootstrap';
+import { Alert, Badge, Button, ButtonGroup, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import {
-  FaBolt,
   FaFilter,
-  FaKey,
+  FaList,
   FaMapMarkedAlt,
-  FaPeopleCarry,
+  FaPlus,
   FaSearch,
-  FaShieldAlt,
+  FaSortAmountDown,
+  FaTh,
 } from 'react-icons/fa';
 import CarCard from '../components/cars/CarCard.jsx';
 import CarFormModal from '../components/cars/CarFormModal.jsx';
@@ -24,29 +24,6 @@ const currencyFormatter = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0,
 });
 
-const heroHighlights = [
-  {
-    icon: <FaKey className="text-primary" />,
-    title: 'Flexible Rentals',
-    description: 'Daily, weekend, or monthly packages tailored for every journey.',
-  },
-  {
-    icon: <FaShieldAlt className="text-success" />,
-    title: 'Trusted Community',
-    description: 'Verified owners and transparent reviews keep every ride safe.',
-  },
-  {
-    icon: <FaBolt className="text-warning" />,
-    title: 'Instant Approvals',
-    description: 'Google sign-in plus fast booking requests save you valuable time.',
-  },
-  {
-    icon: <FaPeopleCarry className="text-danger" />,
-    title: 'Share & Earn',
-    description: 'List your idle car and turn it into a steady income stream.',
-  },
-];
-
 export default function HomePage() {
   const { user, isAdmin, login } = useAuth();
   const [cars, setCars] = useState([]);
@@ -62,6 +39,8 @@ export default function HomePage() {
   const [maxPrice, setMaxPrice] = useState(100000);
   const [priceFilter, setPriceFilter] = useState(100000);
   const [feedback, setFeedback] = useState(null);
+  const [viewMode, setViewMode] = useState('grid');
+  const [sortBy, setSortBy] = useState('newest');
 
   useEffect(() => {
     const unsubscribe = subscribeToCars((fetchedCars) => {
@@ -90,7 +69,7 @@ export default function HomePage() {
   }, [cars]);
 
   const filteredCars = useMemo(() => {
-    return cars.filter((car) => {
+    const filtered = cars.filter((car) => {
       const matchesSearch =
         !searchTerm ||
         car.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -102,7 +81,16 @@ export default function HomePage() {
 
       return matchesSearch && matchesLocation && matchesPrice;
     });
-  }, [cars, searchTerm, locationFilter, priceFilter]);
+
+    if (sortBy === 'price-low') {
+      filtered.sort((a, b) => Number(a.pricePerDay || 0) - Number(b.pricePerDay || 0));
+    } else if (sortBy === 'price-high') {
+      filtered.sort((a, b) => Number(b.pricePerDay || 0) - Number(a.pricePerDay || 0));
+    } else if (sortBy === 'name') {
+      filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    }
+    return filtered;
+  }, [cars, searchTerm, locationFilter, priceFilter, sortBy]);
 
   const handleAddCarClick = () => {
     if (!user) {
@@ -185,132 +173,181 @@ export default function HomePage() {
   };
 
   return (
-    <div className="home-page">
-      <section className="hero bg-white rounded-4 shadow-sm p-4 p-md-5 mb-4">
-        <Row className="align-items-center">
-          <Col md={7} className="mb-4 mb-md-0">
-            <Badge bg="primary" className="text-uppercase mb-3">
-              Premium Car Sharing
-            </Badge>
-            <h1 className="display-5 fw-bold">
-              Rent smarter, drive happier with DriveHub&apos;s curated marketplace.
-            </h1>
-            <p className="text-muted lead">
-              Discover city cruisers, adventure SUVs, or list your own car. Seamless Google sign-in,
-              transparent pricing, and real-time booking updates keep you in control.
-            </p>
-            <Stack direction="horizontal" gap={3} className="flex-wrap">
-              <Button size="lg" variant="primary" onClick={handleAddCarClick}>
-                List your car
-              </Button>
-              <Button size="lg" variant="outline-secondary" href="#search">
-                Browse available cars
-              </Button>
-            </Stack>
-          </Col>
-          <Col md={5}>
-            <Row className="g-3">
-              {heroHighlights.map((item) => (
-                <Col xs={6} key={item.title}>
-                  <div className="border rounded-4 p-3 h-100 d-flex flex-column gap-2 hero-highlight-card">
-                    <div className="fs-3">{item.icon}</div>
-                    <div className="fw-semibold">{item.title}</div>
-                    <p className="text-muted small mb-0">{item.description}</p>
-                  </div>
-                </Col>
-              ))}
-            </Row>
-          </Col>
-        </Row>
-      </section>
-
-      <section id="search" className="mb-4">
-        <Row className="g-3 align-items-end bg-white shadow-sm rounded-4 p-3 p-lg-4">
-          <Col lg={4} md={6}>
-            <Form.Label>Search</Form.Label>
-            <InputGroup>
-              <InputGroup.Text>
-                <FaSearch />
-              </InputGroup.Text>
-              <Form.Control
-                type="search"
-                placeholder="Search by car, location, or feature"
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-              />
-            </InputGroup>
-          </Col>
-          <Col lg={3} md={6}>
-            <Form.Label className="d-flex align-items-center gap-2">
-              <FaMapMarkedAlt />
-              Location
-            </Form.Label>
-            <Form.Select
-              value={locationFilter}
-              onChange={(event) => setLocationFilter(event.target.value)}
-            >
-              <option value="all">All locations</option>
-              {uniqueLocations.map((location) => (
-                <option key={location} value={location}>
-                  {location}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-          <Col lg={5} md={12}>
-            <Form.Label className="d-flex align-items-center gap-2">
-              <FaFilter />
-              Max price per day: {currencyFormatter.format(priceFilter)}
-            </Form.Label>
-            <Form.Range
-              min={500}
-              max={maxPrice || 100000}
-              step={500}
-              value={priceFilter}
-              onChange={(event) => setPriceFilter(Number(event.target.value))}
-            />
-          </Col>
-        </Row>
-      </section>
+    <div className="home-page pt-2">
+      {/* Top Bar: Search + CTA */}
+      <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
+        <InputGroup className="search-bar flex-grow-1">
+          <InputGroup.Text>
+            <FaSearch />
+          </InputGroup.Text>
+          <Form.Control
+            type="search"
+            placeholder="Search cars, locations, features..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+          />
+        </InputGroup>
+        <Button variant="primary" className="d-flex align-items-center gap-2 flex-shrink-0" onClick={handleAddCarClick}>
+          <FaPlus /> List Your Car
+        </Button>
+      </div>
 
       {feedback && (
         <Alert
           variant={feedback.variant}
           onClose={() => setFeedback(null)}
           dismissible
-          className="shadow-sm"
+          className="mb-3"
         >
           {feedback.message}
         </Alert>
       )}
 
-      <section className="car-grid">
-        {isLoading ? (
-          <LoadingScreen message="Fetching the latest cars..." />
-        ) : filteredCars.length === 0 ? (
-          <div className="text-center text-muted py-5">
-            <p className="mb-3">No cars matched your filters just yet.</p>
-            <Button variant="primary" onClick={() => setShowCarModal(true)}>
-              Add a car now
-            </Button>
+      <Row className="g-4">
+        {/* Sidebar Filters */}
+        <Col lg={3}>
+          <div className="filter-sidebar rounded-3 p-3">
+            <h6 className="d-flex align-items-center gap-2 mb-3 filter-heading">
+              <FaFilter /> Filters
+            </h6>
+
+            <div className="mb-3">
+              <Form.Label className="filter-label d-flex align-items-center gap-2">
+                <FaMapMarkedAlt /> Location
+              </Form.Label>
+              <Form.Select
+                size="sm"
+                value={locationFilter}
+                onChange={(event) => setLocationFilter(event.target.value)}
+              >
+                <option value="all">All locations</option>
+                {uniqueLocations.map((location) => (
+                  <option key={location} value={location}>
+                    {location}
+                  </option>
+                ))}
+              </Form.Select>
+            </div>
+
+            <div className="mb-3">
+              <Form.Label className="filter-label">
+                Max price: {currencyFormatter.format(priceFilter)}/day
+              </Form.Label>
+              <Form.Range
+                min={500}
+                max={maxPrice || 100000}
+                step={500}
+                value={priceFilter}
+                onChange={(event) => setPriceFilter(Number(event.target.value))}
+              />
+              <div className="d-flex justify-content-between small text-muted">
+                <span>{currencyFormatter.format(500)}</span>
+                <span>{currencyFormatter.format(maxPrice)}</span>
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <Form.Label className="filter-label d-flex align-items-center gap-2">
+                <FaSortAmountDown /> Sort by
+              </Form.Label>
+              <Form.Select
+                size="sm"
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+              >
+                <option value="newest">Newest first</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="name">Name: A–Z</option>
+              </Form.Select>
+            </div>
+
+            {(searchTerm || locationFilter !== 'all' || priceFilter < maxPrice) && (
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                className="w-100"
+                onClick={() => {
+                  setSearchTerm('');
+                  setLocationFilter('all');
+                  setPriceFilter(maxPrice);
+                  setSortBy('newest');
+                }}
+              >
+                Clear all filters
+              </Button>
+            )}
           </div>
-        ) : (
-          <Row xs={1} className="g-4">
-            {filteredCars.map((car) => (
-              <Col key={car.id}>
-                <CarCard
-                  car={car}
-                  onBook={handleRequestBooking}
-                  onManageRequests={handleManageRequests}
-                  onToggleStatus={handleToggleStatus}
-                  isOwner={user?.uid === car.ownerId}
-                  isAdmin={isAdmin}
-                />
-              </Col>
-            ))}
-          </Row>
-        )}
-      </section>
+        </Col>
+
+        {/* Main Listing Area */}
+        <Col lg={9}>
+          {/* Toolbar: results count + view toggle */}
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="d-flex align-items-center gap-2">
+              <span className="small text-muted">
+                {isLoading ? '...' : `${filteredCars.length} car${filteredCars.length !== 1 ? 's' : ''} found`}
+              </span>
+              {searchTerm && (
+                <Badge bg="info" className="d-flex align-items-center gap-1">
+                  &quot;{searchTerm}&quot;
+                  <span style={{ cursor: 'pointer', marginLeft: 4 }} onClick={() => setSearchTerm('')}>✕</span>
+                </Badge>
+              )}
+              {locationFilter !== 'all' && (
+                <Badge bg="info" className="d-flex align-items-center gap-1">
+                  {locationFilter}
+                  <span style={{ cursor: 'pointer', marginLeft: 4 }} onClick={() => setLocationFilter('all')}>✕</span>
+                </Badge>
+              )}
+            </div>
+            <ButtonGroup size="sm">
+              <Button
+                variant={viewMode === 'grid' ? 'primary' : 'outline-secondary'}
+                onClick={() => setViewMode('grid')}
+                title="Grid view"
+              >
+                <FaTh />
+              </Button>
+              <Button
+                variant={viewMode === 'list' ? 'primary' : 'outline-secondary'}
+                onClick={() => setViewMode('list')}
+                title="List view"
+              >
+                <FaList />
+              </Button>
+            </ButtonGroup>
+          </div>
+
+          {/* Car Listings */}
+          {isLoading ? (
+            <LoadingScreen message="Fetching the latest cars..." />
+          ) : filteredCars.length === 0 ? (
+            <div className="text-center py-5 empty-state rounded-3">
+              <p className="text-muted mb-3">No cars matched your filters.</p>
+              <Button variant="primary" onClick={handleAddCarClick}>
+                <FaPlus className="me-2" /> List a car now
+              </Button>
+            </div>
+          ) : (
+            <Row xs={1} md={viewMode === 'grid' ? 2 : 1} xl={viewMode === 'grid' ? 3 : 1} className="g-3">
+              {filteredCars.map((car) => (
+                <Col key={car.id}>
+                  <CarCard
+                    car={car}
+                    viewMode={viewMode}
+                    onBook={handleRequestBooking}
+                    onManageRequests={handleManageRequests}
+                    onToggleStatus={handleToggleStatus}
+                    isOwner={user?.uid === car.ownerId}
+                    isAdmin={isAdmin}
+                  />
+                </Col>
+              ))}
+            </Row>
+          )}
+        </Col>
+      </Row>
 
       <CarFormModal
         show={showCarModal}

@@ -2,6 +2,7 @@ import {
   addDoc,
   collection,
   doc,
+  getDoc,
   onSnapshot,
   orderBy,
   query,
@@ -47,7 +48,9 @@ export async function createCar({
   location,
   pricePerDay,
   imageUrl,
+  images = [],
   features = [],
+  additionalInfo = '',
 }) {
   return addDoc(carsCollection, {
     ownerId,
@@ -58,7 +61,9 @@ export async function createCar({
     location,
     pricePerDay,
     imageUrl,
+    images,
     features,
+    additionalInfo,
     status: 'available',
     createdAt: serverTimestamp(),
   });
@@ -70,4 +75,11 @@ export async function updateCar(carId, updates) {
     ...updates,
     updatedAt: serverTimestamp(),
   });
+}
+
+export async function getCarById(carId) {
+  const carRef = doc(carsCollection, carId);
+  const carSnap = await getDoc(carRef);
+  if (!carSnap.exists()) return null;
+  return { id: carSnap.id, ...carSnap.data() };
 }

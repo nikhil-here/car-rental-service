@@ -2,18 +2,94 @@
   background: linear-gradient(180deg, #f5f7fb 0%, #eef2f9 100%);
 }
 
-.hero {
-  background: radial-gradient(circle at top right, rgba(13, 110, 253, 0.08), transparent),
-    #ffffff;
+/* Navigation */
+.navbar {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-.hero-highlight-card {
-  transition: transform 150ms ease, box-shadow 150ms ease;
+/* Search Bar */
+.search-bar {
+  max-width: 600px;
 }
 
-.hero-highlight-card:hover {
+/* Filter Sidebar */
+.filter-sidebar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  position: sticky;
+  top: 80px;
+}
+
+.filter-heading {
+  color: #1f2933;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-label {
+  color: #64748b;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* Empty state */
+.empty-state {
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+}
+
+/* Cards */
+.card {
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Grid card */
+.car-card-grid:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 30px rgba(29, 78, 216, 0.08);
+}
+
+.car-grid-image {
+  height: 200px;
+  object-fit: cover;
+}
+
+.car-grid-carousel .carousel-item img {
+  height: 200px;
+  object-fit: cover;
+}
+
+.car-grid-carousel .carousel-control-prev,
+.car-grid-carousel .carousel-control-next {
+  width: 20%;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.car-card-grid:hover .car-grid-carousel .carousel-control-prev,
+.car-card-grid:hover .car-grid-carousel .carousel-control-next {
+  opacity: 0.8;
+}
+
+.car-grid-carousel .carousel-indicators {
+  margin-bottom: 0.25rem;
+}
+
+.car-grid-carousel .carousel-indicators button {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* List card */
+.car-card-list:hover {
+  transform: translateX(4px);
 }
 
 .car-card-image {
@@ -22,11 +98,71 @@
   object-fit: cover;
 }
 
+.car-card-carousel {
+  min-height: 200px;
+}
+
+.car-card-carousel .carousel-item img {
+  height: 250px;
+  object-fit: cover;
+}
+
+.car-card-carousel .carousel-control-prev,
+.car-card-carousel .carousel-control-next {
+  width: 15%;
+  opacity: 0.7;
+}
+
+.car-card-carousel .carousel-indicators {
+  margin-bottom: 0.5rem;
+}
+
+.car-card-carousel .carousel-indicators button {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Details page carousel */
+.car-details-carousel-img {
+  height: 450px;
+  object-fit: cover;
+}
+
+.car-details-carousel .carousel-control-prev,
+.car-details-carousel .carousel-control-next {
+  width: 10%;
+  opacity: 0.8;
+}
+
+.car-details-carousel .carousel-indicators {
+  margin-bottom: 1rem;
+}
+
+.car-details-carousel .carousel-indicators button {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+@media (max-width: 991px) {
+  .car-details-carousel-img {
+    height: 300px;
+  }
+}
+
+/* Monospace headings */
+.fw-semibold, .fw-bold, h1, h2, h3, h4, h5, h6 {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Booking requests */
 .booking-requests-list {
   max-height: 420px;
   overflow-y: auto;
 }
 
+/* Profile tabs */
 .profile-tabs .nav-link {
   display: flex;
   align-items: center;
@@ -37,12 +173,9 @@
   font-weight: 600;
 }
 
+/* Responsive */
 @media (max-width: 767px) {
-  .hero {
-    text-align: center;
-  }
-
-  .hero .btn {
-    width: 100%;
+  .filter-sidebar {
+    position: static;
   }
 }
