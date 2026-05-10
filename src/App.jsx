@@ -4,7 +4,9 @@ import { Route, Routes } from 'react-router-dom';
 import AppFooter from './components/AppFooter.jsx';
 import LoadingScreen from './components/LoadingScreen.jsx';
 import NavigationBar from './components/NavigationBar.jsx';
+import AdminRoute from './components/AdminRoute.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import AdminPanelPage from './pages/AdminPanelPage.jsx';
 import CarDetailsPage from './pages/CarDetailsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
@@ -30,6 +32,14 @@ function App() {
                 }
               />
               <Route path="/terms" element={<TermsPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminPanelPage />
+                  </AdminRoute>
+                }
+              />
             </Routes>
           </Container>
         </main>

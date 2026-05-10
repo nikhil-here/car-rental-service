@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   onSnapshot,
@@ -75,6 +76,11 @@ export async function updateCar(carId, updates) {
     ...updates,
     updatedAt: serverTimestamp(),
   });
+}
+
+export async function deleteCar(carId) {
+  const carRef = doc(carsCollection, carId);
+  await deleteDoc(carRef);
 }
 
 export async function getCarById(carId) {

@@ -44,6 +44,12 @@ export default function NavigationBar() {
             <Nav.Link as={NavLink} to="/terms">
               Terms &amp; Conditions
             </Nav.Link>
+            {isAdmin && (
+              <Nav.Link as={NavLink} to="/admin" className="text-warning fw-semibold">
+                <FaUserShield className="me-1" />
+                Admin Panel
+              </Nav.Link>
+            )}
           </Nav>
           <Nav className="align-items-center gap-2">
             {isAdmin && (
